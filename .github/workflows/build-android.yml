@@ -12,6 +12,7 @@ permissions:
 
 jobs:
   build:
+    name: Build Android APK
     runs-on: ubuntu-latest
 
     steps:
@@ -30,18 +31,32 @@ jobs:
           gradle-version: '8.9'
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
-      - name: Install Android SDK 35
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Install Android SDK packages
+        run: |
+          sdkmanager --install \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
+
+      - name: Verify project files
+        run: |
+          test -f extracted/settings.gradle
+          test -f extracted/build.gradle
+          test -f extracted/app/build.gradle
+          test -f extracted/app/src/main/AndroidManifest.xml
 
       - name: Build APK
-        run: gradle --no-daemon -p extracted clean assembleDebug
+        run: |
+          gradle --no-daemon \
+            -p extracted \
+            clean assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: World-Clock-3D-Pro-1.8.0
+          name: World-Clock-3D-Pro-v1.8.0-APK
           path: extracted/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
